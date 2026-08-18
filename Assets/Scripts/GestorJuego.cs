@@ -1,0 +1,274 @@
+using UnityEngine;
+using TMPro;
+using System.Collections;
+using System.Collections.Generic;
+
+public class GestorJuego : MonoBehaviour
+{
+    [Header("Referencias generales")]
+    public PelotaVR pelota;
+    public Transform contenedorPines;
+
+    [Header("Puntaje total (siempre visible)")]
+    public TMP_Text textoTotalSiempreVisible;
+
+    [Header("Tabla de resultado (aparece después de cada tiro)")]
+    public GameObject panelResultado;
+    public TMP_Text valorPinesEsteTiro;
+    public TMP_Text valorPuntajeTotal;
+
+    [Header("Panel de fin de juego")]
+    public GameObject panelFinJuego;
+    public TMP_Text textoPuntajeFinal;
+
+    [Header("Reglas")]
+    public int totalFrames = 5;
+
+    [Header("Tiempos")]
+    public float tiempoEsperaAntesDeReiniciar = 3f;
+    public float tiempoMostrarTabla = 2.5f;
+
+    private Pin[] pines;
+    private bool esperandoReinicio = false;
+    private float cronometro = 0f;
+
+    private List<int> tirosPines = new List<int>();
+    private HashSet<Pin> pinesCaidosEnEsteFrame = new HashSet<Pin>();
+
+    private int frameActual = 1;
+    private int bolaEnFrame = 1;
+    private bool juegoTerminado = false;
+
+    void Start()
+    {
+        pines = contenedorPines.GetComponentsInChildren<Pin>();
+        if (panelResultado != null) panelResultado.SetActive(false);
+        if (panelFinJuego != null) panelFinJuego.SetActive(false);
+        ActualizarTotalSiempreVisible();
+    }
+
+    void Update()
+    {
+        if (juegoTerminado)
+        {
+            if (Input.GetKeyDown(KeyCode.R))
+            {
+                ReiniciarPartida();
+            }
+            return;
+        }
+
+        if (pelota.FueLanzada() && !esperandoReinicio)
+        {
+            esperandoReinicio = true;
+            cronometro = 0f;
+        }
+
+        if (esperandoReinicio)
+        {
+            cronometro += Time.deltaTime;
+
+            if (cronometro >= tiempoEsperaAntesDeReiniciar)
+            {
+                ProcesarTiro();
+            }
+        }
+    }
+
+    void ProcesarTiro()
+    {
+        esperandoReinicio = false;
+
+        int pinesNuevosCaidos = 0;
+        foreach (Pin pin in pines)
+        {
+            if (pin.EstaCaido() && !pinesCaidosEnEsteFrame.Contains(pin))
+            {
+                pinesCaidosEnEsteFrame.Add(pin);
+                pinesNuevosCaidos++;
+            }
+        }
+
+        tirosPines.Add(pinesNuevosCaidos);
+        int totalCaidosEnFrame = pinesCaidosEnEsteFrame.Count;
+
+        bool resetearTodosLosPines = false;
+        bool avanzarAlSiguienteFrame = false;
+
+        if (frameActual < totalFrames)
+        {
+            if (bolaEnFrame == 1 && totalCaidosEnFrame == 10)
+            {
+                resetearTodosLosPines = true;
+                avanzarAlSiguienteFrame = true;
+            }
+            else if (bolaEnFrame == 2)
+            {
+                resetearTodosLosPines = true;
+                avanzarAlSiguienteFrame = true;
+            }
+            else
+            {
+                bolaEnFrame = 2;
+            }
+        }
+        else
+        {
+            if (bolaEnFrame == 1)
+            {
+                if (totalCaidosEnFrame == 10) resetearTodosLosPines = true;
+                bolaEnFrame = 2;
+            }
+            else if (bolaEnFrame == 2)
+            {
+                if (totalCaidosEnFrame == 10)
+                {
+                    resetearTodosLosPines = true;
+                    bolaEnFrame = 3;
+                }
+                else
+                {
+                    juegoTerminado = true;
+                }
+            }
+            else
+            {
+                juegoTerminado = true;
+            }
+        }
+
+        if (resetearTodosLosPines || avanzarAlSiguienteFrame)
+        {
+            foreach (Pin pin in pines)
+            {
+                if (pin.EstaCaido())
+                {
+                    pin.Reiniciar();
+                }
+            }
+            pinesCaidosEnEsteFrame.Clear();
+        }
+
+        if (avanzarAlSiguienteFrame)
+        {
+            frameActual++;
+            bolaEnFrame = 1;
+        }
+
+        MostrarTablaResultado(pinesNuevosCaidos);
+
+        if (!juegoTerminado)
+        {
+            pelota.ReiniciarPelota();
+            ActualizarTotalSiempreVisible();
+        }
+        else
+        {
+            MostrarPanelFinJuego();
+        }
+    }
+
+    void MostrarPanelFinJuego()
+    {
+        if (textoPuntajeFinal != null)
+        {
+            textoPuntajeFinal.text = "Puntaje final: " + CalcularPuntajeTotal();
+        }
+
+        if (panelFinJuego != null)
+        {
+            panelFinJuego.SetActive(true);
+        }
+    }
+
+    public void IntentarReiniciarPartida()
+    {
+        if (juegoTerminado)
+        {
+            ReiniciarPartida();
+        }
+    }
+
+    void ReiniciarPartida()
+    {
+        juegoTerminado = false;
+        frameActual = 1;
+        bolaEnFrame = 1;
+        tirosPines.Clear();
+        pinesCaidosEnEsteFrame.Clear();
+
+        foreach (Pin pin in pines)
+        {
+            if (pin.EstaCaido())
+            {
+                pin.Reiniciar();
+            }
+        }
+
+        if (panelResultado != null) panelResultado.SetActive(false);
+        if (panelFinJuego != null) panelFinJuego.SetActive(false);
+
+        pelota.ReiniciarPelota();
+        ActualizarTotalSiempreVisible();
+    }
+
+    int CalcularPuntajeTotal()
+    {
+        int total = 0;
+        int i = 0;
+
+        for (int frame = 0; frame < totalFrames && i < tirosPines.Count; frame++)
+        {
+            if (tirosPines[i] == 10)
+            {
+                if (i + 2 < tirosPines.Count) total += 10 + tirosPines[i + 1] + tirosPines[i + 2];
+                else total += 10;
+                i += 1;
+            }
+            else if (i + 1 < tirosPines.Count && tirosPines[i] + tirosPines[i + 1] == 10)
+            {
+                if (i + 2 < tirosPines.Count) total += 10 + tirosPines[i + 2];
+                else total += 10;
+                i += 2;
+            }
+            else if (i + 1 < tirosPines.Count)
+            {
+                total += tirosPines[i] + tirosPines[i + 1];
+                i += 2;
+            }
+            else
+            {
+                total += tirosPines[i];
+                i += 1;
+            }
+        }
+
+        return total;
+    }
+
+    void ActualizarTotalSiempreVisible()
+    {
+        if (textoTotalSiempreVisible != null)
+        {
+            textoTotalSiempreVisible.text = "Frame: " + frameActual + " / " + totalFrames + "   Bola: " + bolaEnFrame + "\nPuntaje total: " + CalcularPuntajeTotal();
+        }
+    }
+
+    void MostrarTablaResultado(int pinesEsteTiro)
+    {
+        if (panelResultado == null) return;
+
+        if (valorPinesEsteTiro != null) valorPinesEsteTiro.text = pinesEsteTiro.ToString();
+        if (valorPuntajeTotal != null) valorPuntajeTotal.text = CalcularPuntajeTotal().ToString();
+
+        panelResultado.SetActive(true);
+        StopAllCoroutines();
+        StartCoroutine(OcultarTablaDespuesDe(tiempoMostrarTabla));
+    }
+
+    IEnumerator OcultarTablaDespuesDe(float segundos)
+    {
+        yield return new WaitForSeconds(segundos);
+        if (panelResultado != null) panelResultado.SetActive(false);
+    }
+}
