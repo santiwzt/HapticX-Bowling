@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.XR.Interaction.Toolkit;
 
 [RequireComponent(typeof(Rigidbody))]
 public class PelotaVR : MonoBehaviour
@@ -8,27 +7,42 @@ public class PelotaVR : MonoBehaviour
     public Transform puntoDePartida;
 
     private Rigidbody rb;
-    private UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable agarrable;
     private bool fueLanzada = false;
+    private bool agarrada = false;
+    private Transform manoQueLaSostiene;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
-        agarrable = GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
     }
 
-    void OnEnable()
+    void Update()
     {
-        agarrable.selectExited += CuandoSeSuelta;
+        if (agarrada && manoQueLaSostiene != null)
+        {
+            transform.position = manoQueLaSostiene.position;
+            transform.rotation = manoQueLaSostiene.rotation;
+        }
     }
 
-    void OnDisable()
+    public bool EstaLibre()
     {
-        agarrable.selectExited -= CuandoSeSuelta;
+        return !agarrada && !fueLanzada;
     }
 
-    void CuandoSeSuelta(SelectExitEventArgs args)
+    public void Agarrar(Transform mano)
     {
+        agarrada = true;
+        manoQueLaSostiene = mano;
+        rb.isKinematic = true;
+    }
+
+    public void Soltar(Vector3 velocidadDeLaMano)
+    {
+        agarrada = false;
+        manoQueLaSostiene = null;
+        rb.isKinematic = false;
+        rb.linearVelocity = velocidadDeLaMano;
         fueLanzada = true;
     }
 
@@ -40,6 +54,8 @@ public class PelotaVR : MonoBehaviour
     public void ReiniciarPelota()
     {
         fueLanzada = false;
+        agarrada = false;
+        manoQueLaSostiene = null;
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
 
