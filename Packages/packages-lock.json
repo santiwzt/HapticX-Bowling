@@ -13,19 +13,20 @@
       "url": "https://packages.unity.com"
     },
     "com.meta.xr.sdk.all": {
-      "version": "file:com.meta.xr.sdk.all",
+      "version": "205.0.0",
       "depth": 0,
-      "source": "embedded",
+      "source": "registry",
       "dependencies": {
-        "com.meta.xr.sdk.audio": "85.0.0",
-        "com.meta.xr.sdk.interaction": "205.0.0",
-        "com.meta.xr.sdk.interaction.ovr": "205.0.0",
-        "com.meta.xr.sdk.platform": "205.0.0",
         "com.meta.xr.sdk.core": "205.0.0",
+        "com.meta.xr.sdk.audio": "85.0.0",
         "com.meta.xr.sdk.voice": "85.0.1",
         "com.meta.xr.sdk.haptics": "205.0.0",
-        "com.meta.xr.mrutilitykit": "205.0.0"
-      }
+        "com.meta.xr.mrutilitykit": "205.0.0",
+        "com.meta.xr.sdk.platform": "205.0.0",
+        "com.meta.xr.sdk.interaction": "205.0.0",
+        "com.meta.xr.sdk.interaction.ovr": "205.0.0"
+      },
+      "url": "https://packages.unity.com"
     },
     "com.meta.xr.sdk.audio": {
       "version": "85.0.0",
