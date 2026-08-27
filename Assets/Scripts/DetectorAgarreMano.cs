@@ -8,9 +8,10 @@ public class DetectorAgarreMano : MonoBehaviour
     [SerializeField] private int _dedosMinimosFlexionados = 3;
 
     [Header("Qué tan cerca hay que estar de algo para agarrarlo")]
-    [SerializeField] private float _distanciaMaximaAgarre = 0.15f;
+    [SerializeField] private float _distanciaMaximaAgarre = 1f;
 
     private OVRSkeleton _skeleton;
+    private OVRBone _huesoMuñeca;
 
     private static readonly OVRSkeleton.BoneId[] IndiceIds = { OVRSkeleton.BoneId.Hand_Index1, OVRSkeleton.BoneId.Hand_Index2, OVRSkeleton.BoneId.Hand_Index3 };
     private static readonly OVRSkeleton.BoneId[] MedioIds = { OVRSkeleton.BoneId.Hand_Middle1, OVRSkeleton.BoneId.Hand_Middle2, OVRSkeleton.BoneId.Hand_Middle3 };
@@ -26,37 +27,59 @@ public class DetectorAgarreMano : MonoBehaviour
     private Vector3 _posicionAnterior;
     private Vector3 _velocidadActual;
 
+    private float _cronometroLog = 0f;
+
     private void Awake()
     {
         _skeleton = GetComponent<OVRSkeleton>();
-        _posicionAnterior = transform.position;
+        Debug.Log("DIAG " + gameObject.name + ": Awake() ejecutado. OVRSkeleton encontrado: " + (_skeleton != null));
     }
 
     private void Update()
     {
-        _velocidadActual = (transform.position - _posicionAnterior) / Time.deltaTime;
-        _posicionAnterior = transform.position;
+        _cronometroLog += Time.deltaTime;
+        bool tocaLoguear = _cronometroLog >= 1f;
+        if (tocaLoguear) _cronometroLog = 0f;
 
         if (!_skeleton.IsInitialized || !_skeleton.IsDataValid || !_skeleton.IsDataHighConfidence)
+        {
+            if (tocaLoguear)
+            {
+                Debug.Log("DIAG " + gameObject.name + ": esperando esqueleto. IsInitialized=" + _skeleton.IsInitialized
+                    + " IsDataValid=" + _skeleton.IsDataValid + " IsDataHighConfidence=" + _skeleton.IsDataHighConfidence);
+            }
             return;
+        }
 
         if (!_poseReposoCapturada)
         {
             CapturarPoseReposo();
+            _posicionAnterior = PosicionManoReal();
+            Debug.Log("DIAG " + gameObject.name + ": pose de reposo capturada.");
             return;
         }
 
+        Vector3 posicionActual = PosicionManoReal();
+        _velocidadActual = (posicionActual - _posicionAnterior) / Time.deltaTime;
+        _posicionAnterior = posicionActual;
+
         bool puñoActual = ManoEstaCerrada();
+
+        if (tocaLoguear)
+        {
+            Debug.Log("DIAG " + gameObject.name + ": puño cerrado = " + puñoActual);
+        }
 
         if (_objetoAgarrado == null)
         {
             if (puñoActual)
             {
-                PelotaVR pelotaCercana = BuscarPelotaCercana();
+                PelotaVR pelotaCercana = BuscarPelotaCercana(posicionActual);
                 if (pelotaCercana != null)
                 {
+                    Debug.Log("DIAG " + gameObject.name + ": ¡AGARRANDO " + pelotaCercana.name + "!");
                     _objetoAgarrado = pelotaCercana;
-                    _objetoAgarrado.Agarrar(transform);
+                    _objetoAgarrado.Agarrar(_huesoMuñeca.Transform);
                 }
             }
         }
@@ -68,6 +91,11 @@ public class DetectorAgarreMano : MonoBehaviour
                 _objetoAgarrado = null;
             }
         }
+    }
+
+    private Vector3 PosicionManoReal()
+    {
+        return _huesoMuñeca != null ? _huesoMuñeca.Transform.position : transform.position;
     }
 
     private bool ManoEstaCerrada()
@@ -91,12 +119,13 @@ public class DetectorAgarreMano : MonoBehaviour
         return dedosFlexionados >= _dedosMinimosFlexionados;
     }
 
-    private PelotaVR BuscarPelotaCercana()
+    private PelotaVR BuscarPelotaCercana(Vector3 posicionMano)
     {
         PelotaVR[] pelotas = FindObjectsOfType<PelotaVR>();
         foreach (PelotaVR pelota in pelotas)
         {
-            if (pelota.EstaLibre() && Vector3.Distance(transform.position, pelota.transform.position) <= _distanciaMaximaAgarre)
+            float distancia = Vector3.Distance(posicionMano, pelota.transform.position);
+            if (pelota.EstaLibre() && distancia <= _distanciaMaximaAgarre)
             {
                 return pelota;
             }
@@ -106,6 +135,8 @@ public class DetectorAgarreMano : MonoBehaviour
 
     private void CapturarPoseReposo()
     {
+        _huesoMuñeca = BuscarHueso(OVRSkeleton.BoneId.Hand_WristRoot);
+
         OVRSkeleton.BoneId[][] gruposDeDedos = { IndiceIds, MedioIds, AnularIds, MeniqueIds };
 
         _huesosPorDedo = new OVRBone[gruposDeDedos.Length][];
@@ -133,7 +164,7 @@ public class DetectorAgarreMano : MonoBehaviour
         {
             if (bone.Id == id) return bone;
         }
-        Debug.LogError($"No se encontró el hueso {id} en el esqueleto.");
+        Debug.LogError("DIAG " + gameObject.name + ": No se encontró el hueso " + id + " en el esqueleto.");
         return null;
     }
 }
