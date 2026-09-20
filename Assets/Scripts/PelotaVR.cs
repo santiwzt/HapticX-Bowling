@@ -8,44 +8,30 @@ public class PelotaVR : MonoBehaviour
 
     private Rigidbody rb;
     private bool fueLanzada = false;
-    private bool agarrada = false;
-    private Transform manoQueLaSostiene;
+    private bool estaAgarrada = false;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
     }
 
-    void Update()
+    // Esto lo va a llamar el Pointable Unity Event Wrapper cuando te agarran
+       public void CuandoTeAgarran()
     {
-        if (agarrada && manoQueLaSostiene != null)
+        Debug.Log("PELOTA: te agarraron");
+        estaAgarrada = true;
+    }
+
+    public void CuandoTeSueltan()
+    {
+        Debug.Log("PELOTA: te soltaron. estaAgarrada era: " + estaAgarrada);
+        if (estaAgarrada)
         {
-            transform.position = manoQueLaSostiene.position;
-            transform.rotation = manoQueLaSostiene.rotation;
+            fueLanzada = true;
+            Debug.Log("PELOTA: fueLanzada = true");
         }
+        estaAgarrada = false;
     }
-
-    public bool EstaLibre()
-    {
-        return !agarrada && !fueLanzada;
-    }
-
-    public void Agarrar(Transform mano)
-    {
-        agarrada = true;
-        manoQueLaSostiene = mano;
-        rb.isKinematic = true;
-    }
-
-    public void Soltar(Vector3 velocidadDeLaMano)
-    {
-        agarrada = false;
-        manoQueLaSostiene = null;
-        rb.isKinematic = false;
-        rb.linearVelocity = velocidadDeLaMano;
-        fueLanzada = true;
-    }
-
     public bool FueLanzada()
     {
         return fueLanzada;
@@ -54,8 +40,7 @@ public class PelotaVR : MonoBehaviour
     public void ReiniciarPelota()
     {
         fueLanzada = false;
-        agarrada = false;
-        manoQueLaSostiene = null;
+        estaAgarrada = false;
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
 
@@ -65,4 +50,4 @@ public class PelotaVR : MonoBehaviour
             transform.rotation = puntoDePartida.rotation;
         }
     }
-}
+} 
