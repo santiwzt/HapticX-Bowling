@@ -8660,7 +8660,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 441cf88fe764bb04eb28f4a948bc4bf9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ControlGuante
-  puertoCom: COM8
+  puertoCom: COM5
   baudios: 9600
 --- !u!1001 &731108268
 PrefabInstance:
@@ -8840,6 +8840,7 @@ MonoBehaviour:
   arcoVertical: 0.15
   anguloMaximoDesvio: 12
   direccionRecta: {fileID: 0}
+  tiempoMinimoAgarre: 0.1
 --- !u!114 &731108279
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23610,6 +23611,7 @@ MonoBehaviour:
   arcoVertical: 0.15
   anguloMaximoDesvio: 12
   direccionRecta: {fileID: 0}
+  tiempoMinimoAgarre: 0.1
 --- !u!54 &1984374996
 Rigidbody:
   m_ObjectHideFlags: 0
