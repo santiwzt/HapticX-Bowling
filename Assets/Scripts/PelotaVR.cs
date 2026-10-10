@@ -21,10 +21,7 @@ public class PelotaVR : MonoBehaviour
     private bool estaAgarrada = false;
     private float tiempoAgarre = 0f;
 
-    void Awake()
-    {
-        rb = GetComponent<Rigidbody>();
-    }
+    void Awake() { rb = GetComponent<Rigidbody>(); }
 
     public void CuandoTeAgarran()
     {
@@ -46,10 +43,7 @@ public class PelotaVR : MonoBehaviour
                 Debug.Log("PELOTA: fueLanzada = true");
                 StartCoroutine(LanzarControlado());
             }
-            else
-            {
-                Debug.Log("PELOTA: agarre muy corto, se ignora");
-            }
+            else Debug.Log("PELOTA: agarre muy corto, se ignora");
         }
         estaAgarrada = false;
     }
@@ -57,56 +51,35 @@ public class PelotaVR : MonoBehaviour
     private IEnumerator LanzarControlado()
     {
         yield return new WaitForFixedUpdate();
-
-        Vector3 direccionJugador = rb.linearVelocity;
-        direccionJugador.y = 0f;
-
-        Vector3 adelante = direccionRecta != null ? direccionRecta.forward : Vector3.forward;
-        adelante.y = 0f;
-        adelante.Normalize();
-
+        Vector3 direccionJugador = rb.linearVelocity; direccionJugador.y = 0f;
+        Vector3 adelante = direccionRecta != null ? direccionRecta.forward : Vector3.forward; adelante.y = 0f; adelante.Normalize();
         Vector3 direccionFinal;
-        if (direccionJugador.magnitude < 0.05f)
-        {
-            direccionFinal = adelante;
-        }
+        if (direccionJugador.magnitude < 0.05f) direccionFinal = adelante;
         else
         {
             direccionJugador.Normalize();
-
             float angulo = Vector3.SignedAngle(adelante, direccionJugador, Vector3.up);
             float anguloCorregido = Mathf.Clamp(angulo, -anguloMaximoDesvio, anguloMaximoDesvio);
-
             direccionFinal = Quaternion.AngleAxis(anguloCorregido, Vector3.up) * adelante;
         }
-
-        direccionFinal.y = arcoVertical;
-        direccionFinal.Normalize();
-
+        direccionFinal.y = arcoVertical; direccionFinal.Normalize();
         rb.linearVelocity = direccionFinal * fuerzaFija;
         rb.angularVelocity = adelante * (fuerzaFija * 0.5f);
-
         Debug.Log("PELOTA: lanzada con fuerza fija = " + fuerzaFija);
     }
 
-    public bool FueLanzada()
+    public bool FueLanzada() { return fueLanzada; }
+
+    public float VelocidadActual()
     {
-        return fueLanzada;
+        return rb.linearVelocity.magnitude;
     }
 
     public void ReiniciarPelota()
     {
-        fueLanzada = false;
-        estaAgarrada = false;
-        rb.linearVelocity = Vector3.zero;
-        rb.angularVelocity = Vector3.zero;
-
-        if (puntoDePartida != null)
-        {
-            transform.position = puntoDePartida.position;
-            transform.rotation = puntoDePartida.rotation;
-        }
-
+        fueLanzada = false; estaAgarrada = false;
+        rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
+        if (puntoDePartida != null) { transform.position = puntoDePartida.position; transform.rotation = puntoDePartida.rotation; }
         Debug.Log("PELOTA: reiniciada a punto de partida");
     }
 }

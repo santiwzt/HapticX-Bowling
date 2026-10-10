@@ -25,7 +25,9 @@ public class GestorJuego : MonoBehaviour
     public int totalFrames = 5;
 
     [Header("Tiempos")]
-    public float tiempoEsperaAntesDeReiniciar = 3f;
+    public float tiempoMinimoAntesDeRevisar = 1f;
+    public float umbralVelocidadQuieta = 0.15f;
+    public float tiempoMaximoEspera = 10f;
     public float tiempoMostrarTabla = 2.5f;
 
     private Pin[] pines;
@@ -68,7 +70,11 @@ public class GestorJuego : MonoBehaviour
         {
             cronometro += Time.deltaTime;
 
-            if (cronometro >= tiempoEsperaAntesDeReiniciar)
+            bool pasoTiempoMinimo = cronometro >= tiempoMinimoAntesDeRevisar;
+            bool pelotaQuieta = pelota.VelocidadActual() < umbralVelocidadQuieta;
+            bool seAgotoElTiempoMaximo = cronometro >= tiempoMaximoEspera;
+
+            if ((pasoTiempoMinimo && pelotaQuieta) || seAgotoElTiempoMaximo)
             {
                 ProcesarTiro();
             }
