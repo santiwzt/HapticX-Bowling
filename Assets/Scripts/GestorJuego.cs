@@ -27,12 +27,14 @@ public class GestorJuego : MonoBehaviour
     [Header("Tiempos")]
     public float tiempoMinimoAntesDeRevisar = 1f;
     public float umbralVelocidadQuieta = 0.15f;
+    public float duracionMinimaQuieta = 0.4f;
     public float tiempoMaximoEspera = 10f;
     public float tiempoMostrarTabla = 2.5f;
 
     private Pin[] pines;
     private bool esperandoReinicio = false;
     private float cronometro = 0f;
+    private float tiempoQuieta = 0f;
 
     private List<int> tirosPines = new List<int>();
     private HashSet<Pin> pinesCaidosEnEsteFrame = new HashSet<Pin>();
@@ -44,6 +46,7 @@ public class GestorJuego : MonoBehaviour
     void Start()
     {
         pines = contenedorPines.GetComponentsInChildren<Pin>();
+        Debug.Log("GESTOR: encontre " + pines.Length + " pines");
         if (panelResultado != null) panelResultado.SetActive(false);
         if (panelFinJuego != null) panelFinJuego.SetActive(false);
         ActualizarTotalSiempreVisible();
@@ -53,10 +56,6 @@ public class GestorJuego : MonoBehaviour
     {
         if (juegoTerminado)
         {
-            if (Input.GetKeyDown(KeyCode.R))
-            {
-                ReiniciarPartida();
-            }
             return;
         }
 
@@ -64,6 +63,7 @@ public class GestorJuego : MonoBehaviour
         {
             esperandoReinicio = true;
             cronometro = 0f;
+            tiempoQuieta = 0f;
         }
 
         if (esperandoReinicio)
@@ -71,10 +71,20 @@ public class GestorJuego : MonoBehaviour
             cronometro += Time.deltaTime;
 
             bool pasoTiempoMinimo = cronometro >= tiempoMinimoAntesDeRevisar;
-            bool pelotaQuieta = pelota.VelocidadActual() < umbralVelocidadQuieta;
             bool seAgotoElTiempoMaximo = cronometro >= tiempoMaximoEspera;
 
-            if ((pasoTiempoMinimo && pelotaQuieta) || seAgotoElTiempoMaximo)
+            if (pelota.VelocidadActual() < umbralVelocidadQuieta)
+            {
+                tiempoQuieta += Time.deltaTime;
+            }
+            else
+            {
+                tiempoQuieta = 0f;
+            }
+
+            bool pelotaQuietaSostenida = tiempoQuieta >= duracionMinimaQuieta;
+
+            if ((pasoTiempoMinimo && pelotaQuietaSostenida) || seAgotoElTiempoMaximo)
             {
                 ProcesarTiro();
             }
@@ -143,11 +153,15 @@ public class GestorJuego : MonoBehaviour
             }
         }
 
+        Debug.Log("GESTOR: frameActual=" + frameActual + " bolaEnFrame=" + bolaEnFrame + " resetearTodosLosPines=" + resetearTodosLosPines + " avanzarAlSiguienteFrame=" + avanzarAlSiguienteFrame + " totalCaidosEnFrame=" + totalCaidosEnFrame);
+
         if (resetearTodosLosPines || avanzarAlSiguienteFrame)
         {
             foreach (Pin pin in pines)
             {
-                if (pin.EstaCaido())
+                bool caido = pin.EstaCaido();
+                Debug.Log("GESTOR: revisando " + pin.name + " - caido=" + caido);
+                if (caido)
                 {
                     pin.Reiniciar();
                 }

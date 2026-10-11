@@ -10,6 +10,9 @@ public class Pin : MonoBehaviour
     [Header("Física")]
     public float masaPin = 0.4f;
 
+    [Header("Detección de caída")]
+    public float distanciaMaximaPermitida = 1.5f;
+
     private Rigidbody rb;
     private Collider col;
     private Vector3 posicionOriginal;
@@ -27,7 +30,9 @@ public class Pin : MonoBehaviour
 
     public bool EstaCaido()
     {
-        return Vector3.Dot(transform.up, Vector3.up) < 0.85f;
+        bool volcado = Vector3.Dot(transform.up, Vector3.up) < 0.85f;
+        bool fueraDeLugar = Vector3.Distance(transform.position, posicionOriginal) > distanciaMaximaPermitida;
+        return volcado || fueraDeLugar;
     }
 
     public void Reiniciar()
