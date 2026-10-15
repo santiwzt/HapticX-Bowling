@@ -5,13 +5,14 @@ public class Pin : MonoBehaviour
 {
     [Header("Animación de reinicio (efecto 'hilo')")]
     public float alturaLevantado = 3f;
-    public float velocidadAnimacion = 4f;
+    public float duracionMaximaPorTramo = 1.2f;
 
     [Header("Física")]
     public float masaPin = 0.4f;
 
     [Header("Detección de caída")]
     public float distanciaMaximaPermitida = 1.5f;
+    public float alturaMinimaCaida = 0.15f;
 
     private Rigidbody rb;
     private Collider col;
@@ -30,9 +31,10 @@ public class Pin : MonoBehaviour
 
     public bool EstaCaido()
     {
-        bool volcado = Vector3.Dot(transform.up, Vector3.up) < 0.85f;
+        bool volcado = Vector3.Dot(transform.up, Vector3.up) < 0.95f;
         bool fueraDeLugar = Vector3.Distance(transform.position, posicionOriginal) > distanciaMaximaPermitida;
-        return volcado || fueraDeLugar;
+        bool muyBajo = transform.position.y < posicionOriginal.y - alturaMinimaCaida;
+        return volcado || fueraDeLugar || muyBajo;
     }
 
     public void Reiniciar()
@@ -65,9 +67,18 @@ public class Pin : MonoBehaviour
 
     IEnumerator MoverA(Vector3 destino)
     {
-        while (Vector3.Distance(transform.position, destino) > 0.01f)
+        Vector3 inicio = transform.position;
+        float distancia = Vector3.Distance(inicio, destino);
+        if (distancia < 0.01f) yield break;
+
+        float duracion = Mathf.Min(duracionMaximaPorTramo, Mathf.Max(0.15f, distancia / 4f));
+        float transcurrido = 0f;
+
+        while (transcurrido < duracion)
         {
-            transform.position = Vector3.MoveTowards(transform.position, destino, velocidadAnimacion * Time.deltaTime);
+            transcurrido += Time.deltaTime;
+            float t = Mathf.Clamp01(transcurrido / duracion);
+            transform.position = Vector3.Lerp(inicio, destino, t);
             yield return null;
         }
         transform.position = destino;
