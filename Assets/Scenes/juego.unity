@@ -1684,8 +1684,8 @@ Transform:
   m_GameObject: {fileID: 142235772}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 20.325, y: 0.739, z: 5.348}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 5}
+  m_LocalPosition: {x: 19.522, y: 0.739, z: 1.71}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 12}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1776948824}
@@ -3199,9 +3199,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Pin
   alturaLevantado: 3
-  velocidadAnimacion: 4
+  duracionMaximaPorTramo: 1.2
   masaPin: 0.6
   distanciaMaximaPermitida: 1.5
+  alturaMinimaCaida: 0.15
 --- !u!1 &273268284
 GameObject:
   m_ObjectHideFlags: 0
@@ -4529,9 +4530,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Pin
   alturaLevantado: 3
-  velocidadAnimacion: 4
+  duracionMaximaPorTramo: 1.2
   masaPin: 0.6
   distanciaMaximaPermitida: 1.5
+  alturaMinimaCaida: 0.15
 --- !u!1 &391540954
 GameObject:
   m_ObjectHideFlags: 0
@@ -6696,9 +6698,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Pin
   alturaLevantado: 3
-  velocidadAnimacion: 4
+  duracionMaximaPorTramo: 1.2
   masaPin: 0.6
   distanciaMaximaPermitida: 1.5
+  alturaMinimaCaida: 0.15
 --- !u!1 &569549936
 GameObject:
   m_ObjectHideFlags: 0
@@ -9002,6 +9005,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ControlGuante
   puertoCom: COM5
   baudios: 9600
+  pelota: {fileID: 0}
 --- !u!114 &721451242
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10507,9 +10511,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Pin
   alturaLevantado: 3
-  velocidadAnimacion: 4
+  duracionMaximaPorTramo: 1.2
   masaPin: 0.6
   distanciaMaximaPermitida: 1.5
+  alturaMinimaCaida: 0.15
 --- !u!1 &825360225
 GameObject:
   m_ObjectHideFlags: 0
@@ -13144,9 +13149,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Pin
   alturaLevantado: 3
-  velocidadAnimacion: 4
+  duracionMaximaPorTramo: 1.2
   masaPin: 0.6
   distanciaMaximaPermitida: 1.5
+  alturaMinimaCaida: 0.15
 --- !u!1 &1042860650
 GameObject:
   m_ObjectHideFlags: 0
@@ -16081,9 +16087,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Pin
   alturaLevantado: 3
-  velocidadAnimacion: 4
+  duracionMaximaPorTramo: 1.2
   masaPin: 0.6
   distanciaMaximaPermitida: 1.5
+  alturaMinimaCaida: 0.15
 --- !u!1 &1293431424
 GameObject:
   m_ObjectHideFlags: 0
@@ -16368,6 +16375,118 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1304856030}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1306849029
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1306849033}
+  - component: {fileID: 1306849032}
+  - component: {fileID: 1306849031}
+  - component: {fileID: 1306849030}
+  m_Layer: 0
+  m_Name: inicio (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!65 &1306849030
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1306849029}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!23 &1306849031
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1306849029}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: d5ee6c699bcc2354cb10fbf8a431295f, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1306849032
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1306849029}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &1306849033
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1306849029}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.17, y: -9, z: -7}
+  m_LocalScale: {x: 7, y: 7, z: 7}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1310428221
 GameObject:
   m_ObjectHideFlags: 0
@@ -17675,9 +17794,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Pin
   alturaLevantado: 3
-  velocidadAnimacion: 4
+  duracionMaximaPorTramo: 1.2
   masaPin: 0.6
   distanciaMaximaPermitida: 1.5
+  alturaMinimaCaida: 0.15
 --- !u!1 &1416420502
 GameObject:
   m_ObjectHideFlags: 0
@@ -18398,8 +18518,8 @@ Transform:
   m_GameObject: {fileID: 1456382362}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 15.83, y: 0.739, z: 5.447}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 5}
+  m_LocalPosition: {x: 16.83, y: 0.739, z: 1.506}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 12}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1776948824}
@@ -20023,9 +20143,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Pin
   alturaLevantado: 3
-  velocidadAnimacion: 4
+  duracionMaximaPorTramo: 1.2
   masaPin: 0.6
   distanciaMaximaPermitida: 1.5
+  alturaMinimaCaida: 0.15
 --- !u!54 &1618609069
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -23483,9 +23604,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Pin
   alturaLevantado: 3
-  velocidadAnimacion: 4
+  duracionMaximaPorTramo: 1.2
   masaPin: 0.6
   distanciaMaximaPermitida: 1.5
+  alturaMinimaCaida: 0.15
 --- !u!1 &1900817870
 GameObject:
   m_ObjectHideFlags: 0
@@ -26253,9 +26375,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Pin
   alturaLevantado: 3
-  velocidadAnimacion: 4
+  duracionMaximaPorTramo: 1.2
   masaPin: 0.6
   distanciaMaximaPermitida: 1.5
+  alturaMinimaCaida: 0.15
 --- !u!1 &2097643016
 GameObject:
   m_ObjectHideFlags: 0
@@ -27096,6 +27219,7 @@ SceneRoots:
   - {fileID: 465979445}
   - {fileID: 508659375}
   - {fileID: 980230571}
+  - {fileID: 1306849033}
   - {fileID: 2036317411}
   - {fileID: 2084433389}
   - {fileID: 1776948824}

@@ -3,10 +3,14 @@ using System.IO.Ports;
 
 public class ControlGuante : MonoBehaviour
 {
-    public string puertoCom = "COM8";
+    public string puertoCom = "COM5";
     public int baudios = 9600;
 
+    [Header("Pelota (para detectar cuando se suelta)")]
+    public PelotaVR pelota;
+
     private SerialPort puerto;
+    private bool pelotaEstabaLanzada = false;
 
     void Start()
     {
@@ -26,14 +30,33 @@ public class ControlGuante : MonoBehaviour
         InvokeRepeating(nameof(EnviarIndice), 5f, 5f);
     }
 
-    public void EnviarCalibrar() { EnviarComando("calibrar"); }
+    void Update()
+    {
+        if (pelota == null) return;
 
+        bool lanzadaAhora = pelota.FueLanzada();
+        if (lanzadaAhora && !pelotaEstabaLanzada)
+        {
+            AbrirMano();
+        }
+        pelotaEstabaLanzada = lanzadaAhora;
+    }
+
+    void AbrirMano()
+    {
+        EnviarExtIndice();
+        EnviarExtMayor();
+        EnviarExtAnular();
+        EnviarExtMenique();
+        EnviarExtPulgar();
+    }
+
+    public void EnviarCalibrar() { EnviarComando("calibrar"); }
     public void EnviarIndice() { EnviarComando("indice"); }
     public void EnviarMayor() { EnviarComando("mayor"); }
     public void EnviarAnular() { EnviarComando("anular"); }
     public void EnviarMenique() { EnviarComando("meñique"); }
     public void EnviarPulgar() { EnviarComando("pulgar"); }
-
     public void EnviarExtIndice() { EnviarComando("extIndice"); }
     public void EnviarExtMayor() { EnviarComando("extMayor"); }
     public void EnviarExtAnular() { EnviarComando("extAnular"); }
@@ -55,24 +78,6 @@ public class ControlGuante : MonoBehaviour
 
     void OnApplicationQuit()
     {
-        if (puerto != null && puerto.IsOpen)
-        {
-            puerto.Close();
-        }
-    }
-        void Update()
-    {
-        if (puerto != null && puerto.IsOpen && puerto.BytesToRead > 0)
-        {
-            try
-            {
-                string mensaje = puerto.ReadLine();
-                Debug.Log("Recibido del Arduino: " + mensaje);
-            }
-            catch (System.Exception e)
-            {
-                Debug.LogWarning("Error leyendo del puerto: " + e.Message);
-            }
-        }
+        if (puerto != null && puerto.IsOpen) puerto.Close();
     }
 }
