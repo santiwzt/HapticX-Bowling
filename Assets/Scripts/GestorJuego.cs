@@ -20,6 +20,7 @@ public class GestorJuego : MonoBehaviour
     [Header("Panel de fin de juego")]
     public GameObject panelFinJuego;
     public TMP_Text textoPuntajeFinal;
+    public TMP_Text textoRecordPersonal;
 
     [Header("Reglas")]
     public int totalFrames = 5;
@@ -30,6 +31,9 @@ public class GestorJuego : MonoBehaviour
     public float duracionMinimaQuieta = 0.4f;
     public float tiempoMaximoEspera = 10f;
     public float tiempoMostrarTabla = 2.5f;
+
+    [Header("Teleport")]
+    public TP tp;
 
     private Pin[] pines;
     private bool esperandoReinicio = false;
@@ -160,7 +164,6 @@ public class GestorJuego : MonoBehaviour
             foreach (Pin pin in pines)
             {
                 bool caido = pin.EstaCaido();
-                Debug.Log("GESTOR: revisando " + pin.name + " - caido=" + caido);
                 if (caido)
                 {
                     pin.Reiniciar();
@@ -190,14 +193,31 @@ public class GestorJuego : MonoBehaviour
 
     void MostrarPanelFinJuego()
     {
+        int puntajeFinal = CalcularPuntajeTotal();
+
+        int recordAnterior = PlayerPrefs.GetInt("RecordPersonal", 0);
+        int recordActual = Mathf.Max(recordAnterior, puntajeFinal);
+        PlayerPrefs.SetInt("RecordPersonal", recordActual);
+        PlayerPrefs.Save();
+
         if (textoPuntajeFinal != null)
         {
-            textoPuntajeFinal.text = "Puntaje final: " + CalcularPuntajeTotal();
+            textoPuntajeFinal.text = puntajeFinal.ToString();
+        }
+
+        if (textoRecordPersonal != null)
+        {
+            textoRecordPersonal.text = recordActual.ToString();
         }
 
         if (panelFinJuego != null)
         {
             panelFinJuego.SetActive(true);
+        }
+
+        if (tp != null)
+        {
+            tp.IrASalaFin();
         }
     }
 
@@ -206,6 +226,14 @@ public class GestorJuego : MonoBehaviour
         if (juegoTerminado)
         {
             ReiniciarPartida();
+        }
+    }
+
+    public void ForzarProcesarTiro()
+    {
+        if (!juegoTerminado && esperandoReinicio)
+        {
+            ProcesarTiro();
         }
     }
 
@@ -230,6 +258,11 @@ public class GestorJuego : MonoBehaviour
 
         pelota.ReiniciarPelota();
         ActualizarTotalSiempreVisible();
+
+        if (tp != null)
+        {
+            tp.JugarDeNuevo();
+        }
     }
 
     int CalcularPuntajeTotal()
