@@ -18,6 +18,7 @@ public class Pin : MonoBehaviour
     private Collider col;
     private Vector3 posicionOriginal;
     private Quaternion rotacionOriginal;
+    private Vector3 arribaOriginal;
     private bool animando = false;
 
     void Start()
@@ -27,11 +28,12 @@ public class Pin : MonoBehaviour
         rb.mass = masaPin;
         posicionOriginal = transform.position;
         rotacionOriginal = transform.rotation;
+        arribaOriginal = transform.up;
     }
 
     public bool EstaCaido()
     {
-        bool volcado = Vector3.Dot(transform.up, Vector3.up) < 0.95f;
+        bool volcado = Vector3.Dot(transform.up, arribaOriginal) < 0.95f;
         bool fueraDeLugar = Vector3.Distance(transform.position, posicionOriginal) > distanciaMaximaPermitida;
         bool muyBajo = transform.position.y < posicionOriginal.y - alturaMinimaCaida;
         return volcado || fueraDeLugar || muyBajo;
