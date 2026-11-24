@@ -22,6 +22,13 @@ public class GestorJuego : MonoBehaviour
     public TMP_Text textoPuntajeFinal;
     public TMP_Text textoRecordPersonal;
 
+    [Header("Rendimiento (panel de fin de juego)")]
+    public TMP_Text textoStrikes;
+    public TMP_Text textoSpares;
+    public TMP_Text textoMejorTiro;
+    public TMP_Text textoPrecision;
+    public TMP_Text textoRacha;
+
     [Header("Reglas")]
     public int totalFrames = 5;
 
@@ -46,6 +53,12 @@ public class GestorJuego : MonoBehaviour
     private int frameActual = 1;
     private int bolaEnFrame = 1;
     private bool juegoTerminado = false;
+
+    private int totalStrikes = 0;
+    private int totalSpares = 0;
+    private int mejorTiro = 0;
+    private int rachaActual = 0;
+    private int mejorRacha = 0;
 
     void Start()
     {
@@ -112,6 +125,11 @@ public class GestorJuego : MonoBehaviour
         tirosPines.Add(pinesNuevosCaidos);
         int totalCaidosEnFrame = pinesCaidosEnEsteFrame.Count;
 
+        if (pinesNuevosCaidos > mejorTiro)
+        {
+            mejorTiro = pinesNuevosCaidos;
+        }
+
         bool resetearTodosLosPines = false;
         bool avanzarAlSiguienteFrame = false;
 
@@ -119,16 +137,21 @@ public class GestorJuego : MonoBehaviour
         {
             if (bolaEnFrame == 1 && totalCaidosEnFrame == 10)
             {
+                totalStrikes++;
+                rachaActual++;
+                if (rachaActual > mejorRacha) mejorRacha = rachaActual;
                 resetearTodosLosPines = true;
                 avanzarAlSiguienteFrame = true;
             }
             else if (bolaEnFrame == 2)
             {
+                if (totalCaidosEnFrame == 10) totalSpares++;
                 resetearTodosLosPines = true;
                 avanzarAlSiguienteFrame = true;
             }
             else
             {
+                rachaActual = 0;
                 bolaEnFrame = 2;
             }
         }
@@ -136,13 +159,24 @@ public class GestorJuego : MonoBehaviour
         {
             if (bolaEnFrame == 1)
             {
-                if (totalCaidosEnFrame == 10) resetearTodosLosPines = true;
+                if (totalCaidosEnFrame == 10)
+                {
+                    totalStrikes++;
+                    rachaActual++;
+                    if (rachaActual > mejorRacha) mejorRacha = rachaActual;
+                    resetearTodosLosPines = true;
+                }
+                else
+                {
+                    rachaActual = 0;
+                }
                 bolaEnFrame = 2;
             }
             else if (bolaEnFrame == 2)
             {
                 if (totalCaidosEnFrame == 10)
                 {
+                    totalSpares++;
                     resetearTodosLosPines = true;
                     bolaEnFrame = 3;
                 }
@@ -200,25 +234,20 @@ public class GestorJuego : MonoBehaviour
         PlayerPrefs.SetInt("RecordPersonal", recordActual);
         PlayerPrefs.Save();
 
-        if (textoPuntajeFinal != null)
-        {
-            textoPuntajeFinal.text = puntajeFinal.ToString();
-        }
+        int totalPinesDerribados = 0;
+        foreach (int t in tirosPines) totalPinesDerribados += t;
+        float precision = totalFrames > 0 ? (totalPinesDerribados / (float)(totalFrames * 10)) * 100f : 0f;
 
-        if (textoRecordPersonal != null)
-        {
-            textoRecordPersonal.text = recordActual.ToString();
-        }
+        if (textoPuntajeFinal != null) textoPuntajeFinal.text = puntajeFinal.ToString();
+        if (textoRecordPersonal != null) textoRecordPersonal.text = recordActual.ToString();
+        if (textoStrikes != null) textoStrikes.text = totalStrikes.ToString();
+        if (textoSpares != null) textoSpares.text = totalSpares.ToString();
+        if (textoMejorTiro != null) textoMejorTiro.text = mejorTiro.ToString();
+        if (textoPrecision != null) textoPrecision.text = Mathf.RoundToInt(precision) + "%";
+        if (textoRacha != null) textoRacha.text = mejorRacha.ToString();
 
-        if (panelFinJuego != null)
-        {
-            panelFinJuego.SetActive(true);
-        }
-
-        if (tp != null)
-        {
-            tp.IrASalaFin();
-        }
+        if (panelFinJuego != null) panelFinJuego.SetActive(true);
+        if (tp != null) tp.IrASalaFin();
     }
 
     public void IntentarReiniciarPartida()
@@ -244,6 +273,11 @@ public class GestorJuego : MonoBehaviour
         bolaEnFrame = 1;
         tirosPines.Clear();
         pinesCaidosEnEsteFrame.Clear();
+        totalStrikes = 0;
+        totalSpares = 0;
+        mejorTiro = 0;
+        rachaActual = 0;
+        mejorRacha = 0;
 
         foreach (Pin pin in pines)
         {
