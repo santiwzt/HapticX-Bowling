@@ -10,7 +10,9 @@ public class GestorJuego : MonoBehaviour
     public Transform contenedorPines;
 
     [Header("Puntaje total (siempre visible)")]
-    public TMP_Text textoTotalSiempreVisible;
+    public TMP_Text textoFrameActual;
+    public TMP_Text textoBolaActual;
+    public TMP_Text textoPuntajeActual;
 
     [Header("Tabla de resultado (aparece después de cada tiro)")]
     public GameObject panelResultado;
@@ -335,10 +337,9 @@ public class GestorJuego : MonoBehaviour
 
     void ActualizarTotalSiempreVisible()
     {
-        if (textoTotalSiempreVisible != null)
-        {
-            textoTotalSiempreVisible.text = "Frame: " + frameActual + " / " + totalFrames + "   Bola: " + bolaEnFrame + "\nPuntaje total: " + CalcularPuntajeTotal();
-        }
+        if (textoFrameActual != null) textoFrameActual.text = frameActual + " / " + totalFrames;
+        if (textoBolaActual != null) textoBolaActual.text = bolaEnFrame.ToString();
+        if (textoPuntajeActual != null) textoPuntajeActual.text = CalcularPuntajeTotal().ToString();
     }
 
     void MostrarTablaResultado(int pinesEsteTiro)
