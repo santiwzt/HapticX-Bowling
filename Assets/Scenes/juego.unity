@@ -13994,7 +13994,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 441cf88fe764bb04eb28f4a948bc4bf9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ControlGuante
-  puertoCom: COM5
+  puertoCom: COM9
   baudios: 9600
   pelota: {fileID: 731108278}
 --- !u!114 &721451242
